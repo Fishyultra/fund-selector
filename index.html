@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基金智选 - 智能基金筛选工具</title>
+<style>
+:root{--primary:#1a56db;--primary-light:#e8effd;--primary-dark:#1041a5;--success:#dc2626;--danger:#16a34a;--bg:#f8fafc;--card:#fff;--text:#0f172a;--text2:#475569;--border:#e2e8f0;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);--shadow-lg:0 10px 40px rgba(0,0,0,.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.container{max-width:960px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff;padding:28px 0;box-shadow:var(--shadow-lg);position:sticky;top:0;z-index:100}
+header .container{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header h1{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+header h1 svg{width:28px;height:28px;flex-shrink:0}
+header .subtitle{font-size:12px;opacity:.85;margin-top:2px}
+header .badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.hero{background:linear-gradient(135deg,var(--primary-light) 0%,#f0f4ff 100%);border:1px solid #dbe4f8;border-radius:var(--radius);padding:24px;margin:20px 0}
+.hero h2{font-size:20px;margin-bottom:8px}
+.hero p{color:var(--text2);font-size:14px;margin-bottom:12px}
+.hero-features{display:flex;gap:20px;flex-wrap:wrap}
+.hero-features span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
+.hero-features svg{width:16px;height:16px;color:var(--primary)}
+.controls{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:20px}
+.tabs{display:flex;gap:4px;margin-bottom:16px;background:#f1f5f9;padding:4px;border-radius:10px}
+.tab{flex:1;padding:10px 16px;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:transparent;color:var(--text2);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit}
+.tab.active{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tab:hover:not(.active){color:var(--text)}
+.filter-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.filter-row label{font-size:13px;font-weight:500;color:var(--text2);white-space:nowrap}
+select{flex:1;min-width:200px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;background:#fff;cursor:pointer;font-family:inherit;color:var(--text)}
+select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.sort-group{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sort-group span{font-size:13px;color:var(--text2);white-space:nowrap}
+.sort-btns{display:flex;background:#f1f5f9;padding:3px;border-radius:8px}
+.sort-btn{padding:7px 14px;border:none;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:var(--text2);transition:all .2s;font-family:inherit;white-space:nowrap}
+.sort-btn.active{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.sort-btn:hover:not(.active){color:var(--text)}
+.empty{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty svg{width:48px;height:48px;color:var(--border);margin-bottom:16px}
+.empty h3{font-size:16px;color:var(--text);margin-bottom:6px}
+.empty p{font-size:13px;margin-bottom:16px}
+.quick-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.quick-tag{padding:8px 16px;border:1px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;background:#fff;transition:all .2s;font-family:inherit;color:var(--text)}
+.quick-tag:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.results-header h3{font-size:16px}
+.results-header h3 .count{color:var(--text2);font-weight:400;font-size:14px}
+.results-actions{display:flex;gap:8px}
+.btn{padding:8px 16px;border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;background:#fff;font-family:inherit;color:var(--text);transition:all .2s;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.fund-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;transition:box-shadow .2s;border:1px solid transparent;cursor:pointer}
+.fund-card:hover{box-shadow:var(--shadow-lg)}
+.fund-card.expanded{border-color:var(--primary)}
+.fund-header{padding:16px 20px;display:flex;align-items:center;gap:14px}
+.rank{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-size:14px;font-weight:700;flex-shrink:0;background:#f1f5f9;color:var(--text2)}
+.rank.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:0 2px 8px rgba(245,158,11,.3)}
+.rank.silver{background:linear-gradient(135deg,#94a3b8,#64748b);color:#fff;box-shadow:0 2px 8px rgba(100,116,139,.3)}
+.rank.bronze{background:linear-gradient(135deg,#b45309,#92400e);color:#fff;box-shadow:0 2px 8px rgba(180,83,9,.3)}
+.fund-info{flex:1;min-width:0}
+.fund-name{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fund-meta{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:4px;background:#f1f5f9;color:var(--text2);white-space:nowrap}
+.tag.primary{background:var(--primary-light);color:var(--primary)}
+.fund-return{text-align:right;flex-shrink:0}
+.fund-return .label{font-size:11px;color:var(--text2)}
+.fund-return .value{font-size:18px;font-weight:700}
+.fund-return .value.up{color:var(--success)}
+.fund-return .value.down{color:var(--danger)}
+.fund-detail{padding:0 20px 20px;display:none}
+.fund-card.expanded .fund-detail{display:block}
+.detail-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.detail-item{background:#f8fafc;border-radius:8px;padding:10px;text-align:center}
+.detail-item .label{font-size:11px;color:var(--text2);margin-bottom:2px}
+.detail-item .value{font-size:14px;font-weight:700}
+.detail-item .value.up{color:var(--success)}
+.detail-item .value.down{color:var(--danger)}
+.detail-item .value.na{color:#94a3b8}
+.detail-section{margin-bottom:16px}
+.detail-section h4{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px;color:var(--text)}
+.detail-section h4 svg{width:14px;height:14px;color:var(--primary)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.info-item{background:#f8fafc;border-radius:8px;padding:12px}
+.info-item.full{grid-column:1/-1}
+.info-item .label{font-size:11px;color:var(--text2);margin-bottom:2px}
+.info-item .value{font-size:13px;font-weight:600}
+.stars{color:#f59e0b;letter-spacing:2px}
+.industry-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.industry-tag{font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid #dbe4f8;background:var(--primary-light);color:var(--primary)}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:16px;color:var(--text2)}
+.spinner{width:40px;height:40px;border:3px solid #e2e8f0;border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{text-align:center;padding:24px;font-size:12px;color:var(--text2);border-top:1px solid var(--border);margin-top:40px}
+.disclaimer{background:#fefce8;border:1px solid #fde68a;border-radius:var(--radius);padding:12px 16px;font-size:12px;color:#854d0e;margin-top:20px;line-height:1.8}
+.disclaimer strong{color:#713f12}
+@media(max-width:640px){
+.container{padding:0 12px}
+header h1{font-size:18px}
+.hero{padding:16px}
+.detail-grid{grid-template-columns:repeat(3,1fr)}
+.fund-header{padding:12px 14px;gap:10px}
+.filter-row{flex-direction:column;align-items:stretch}
+.sort-group{margin-left:0;justify-content:flex-end}
+select{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading" class="loading">
+  <div class="spinner"></div>
+  <p>正在加载基金数据...</p>
+</div>
+
+<!-- App -->
+<div id="app" style="display:none">
+
+<header>
+  <div class="container">
+    <div>
+      <h1>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        基金智选
+      </h1>
+      <div class="subtitle">基于国泰海通证券研究数据的智能基金筛选工具</div>
+    </div>
+    <div class="badges">
+      <span class="badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span id="total-count">--</span>只基金</span>
+      <span class="badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>数据截止2026.03</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h2>找到适合您的基金</h2>
+    <p>不知道买什么基金？通过行业/概念或基金类型进行筛选，系统将按收益排名为您推荐最优质的基金产品。</p>
+    <div class="hero-features">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span id="ind-count">--</span>个行业/概念</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span id="type-count">--</span>种基金类型</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>多维收益对比</span>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="tabs">
+      <button class="tab active" id="tab-industry" onclick="setMode('industry')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><path d="M7 7h.01"/></svg>
+        按行业/概念筛选
+      </button>
+      <button class="tab" id="tab-type" onclick="setMode('type')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><path d="M8 21h8m-4-4v4"/></svg>
+        按基金类型筛选
+      </button>
+    </div>
+
+    <div class="filter-row">
+      <label id="filter-label">选择行业/概念</label>
+      <select id="filter-select" onchange="onFilterChange()">
+        <option value="">请选择...</option>
+      </select>
+      <div class="sort-group">
+        <span>排名依据:</span>
+        <div class="sort-btns">
+          <button class="sort-btn active" id="sort-1m" onclick="setSort('rm')">最近1月</button>
+          <button class="sort-btn" id="sort-1y" onclick="setSort('r1')">最近1年</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <h3>开始筛选基金</h3>
+      <p>请选择上方筛选条件：按行业/概念（如半导体、电力、新能源汽车等）或按基金类型进行筛选</p>
+      <div class="quick-tags">
+        <button class="quick-tag" onclick="quickSelect('industry','半导体/芯片')">半导体/芯片</button>
+        <button class="quick-tag" onclick="quickSelect('industry','新能源/新能源汽车')">新能源/新能源汽车</button>
+        <button class="quick-tag" onclick="quickSelect('industry','白酒/食品饮料')">白酒/食品饮料</button>
+        <button class="quick-tag" onclick="quickSelect('industry','医药/医疗/生物')">医药/医疗/生物</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>数据说明</strong><br>
+    数据来源：Wind，国泰海通证券研究。计算截止日期：2026.03.31（QDII基金截至2026.03.30，FOF及封闭型基金截至2026.03.27）。<br>
+    <strong>风险提示</strong>：本报告仅对公开数据进行客观描述，不构成投资建议。基金过往业绩不代表未来表现，投资需谨慎。
+  </div>
+
+</div>
+
+<footer>
+  <p>基金智选 - 数据截止2026.03 | 本工具仅供参考，不构成投资建议</p>
+</footer>
+
+</div>
+
+<script>
+// ===================== 基金智选 - 核心逻辑 =====================
+let fundData = null;
+let mode = 'industry';
+let sortField = 'rm';
+let selectedValue = '';
+let expandedIndex = -1;
+
+// 加载数据
+async function loadData() {
+  try {
+    const res = await fetch('data.json');
+    fundData = await res.json();
+    document.getElementById('total-count').textContent = fundData.funds.length.toLocaleString();
+    document.getElementById('ind-count').textContent = fundData.industries.length;
+    document.getElementById('type-count').textContent = fundData.types.length;
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = '';
+  } catch(e) {
+    document.getElementById('loading').innerHTML = '<p>数据加载失败，请刷新页面重试</p>';
+  }
+}
+
+// 切换筛选模式
+function setMode(newMode) {
+  mode = newMode;
+  selectedValue = '';
+  expandedIndex = -1;
+  document.getElementById('tab-industry').classList.toggle('active', mode === 'industry');
+  document.getElementById('tab-type').classList.toggle('active', mode === 'type');
+  document.getElementById('filter-label').textContent = mode === 'industry' ? '选择行业/概念' : '选择基金类型';
+  renderFilterOptions();
+  renderResults();
+}
+
+// 切换排序
+function setSort(field) {
+  sortField = field;
+  expandedIndex = -1;
+  document.getElementById('sort-1m').classList.toggle('active', field === 'rm');
+  document.getElementById('sort-1y').classList.toggle('active', field === 'r1');
+  if(selectedValue) renderResults();
+}
+
+// 渲染筛选选项
+function renderFilterOptions() {
+  const sel = document.getElementById('filter-select');
+  let html = '<option value="">请选择...</option>';
+  if(mode === 'industry') {
+    fundData.industries.forEach(ind => {
+      html += `<option value="${ind.name}">${ind.name} (${ind.count}只)</option>`;
+    });
+  } else {
+    fundData.types.forEach(type => {
+      const count = fundData.funds.filter(f => f.pt === type).length;
+      html += `<option value="${type}">${type} (${count}只)</option>`;
+    });
+  }
+  sel.innerHTML = html;
+  sel.value = '';
+}
+
+// 筛选变化
+function onFilterChange() {
+  selectedValue = document.getElementById('filter-select').value;
+  expandedIndex = -1;
+  renderResults();
+}
+
+// 快速选择
+function quickSelect(m, v) {
+  setMode(m);
+  document.getElementById('filter-select').value = v;
+  selectedValue = v;
+  renderResults();
+}
+
+// 过滤基金
+function getFiltered() {
+  if(!selectedValue) return [];
+  if(mode === 'industry') {
+    return fundData.funds.filter(f => f.ind && f.ind.includes(selectedValue));
+  }
+  return fundData.funds.filter(f => f.pt === selectedValue);
+}
+
+// 排序基金
+function sortFunds(funds) {
+  return [...funds].sort((a, b) => {
+    const av = a[sortField], bv = b[sortField];
+    if(av == null) return 1;
+    if(bv == null) return -1;
+    return bv - av;
+  });
+}
+
+// 渲染结果
+let showAll = false;
+
+function renderResults() {
+  const container = document.getElementById('results');
+  if(!selectedValue) {
+    container.innerHTML = `
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <h3>开始筛选基金</h3>
+        <p>请选择上方筛选条件</p>
+        <div class="quick-tags">
+          <button class="quick-tag" onclick="quickSelect('industry','半导体/芯片')">半导体/芯片</button>
+          <button class="quick-tag" onclick="quickSelect('industry','新能源/新能源汽车')">新能源/新能源汽车</button>
+          <button class="quick-tag" onclick="quickSelect('industry','白酒/食品饮料')">白酒/食品饮料</button>
+          <button class="quick-tag" onclick="quickSelect('industry','医药/医疗/生物')">医药/医疗/生物</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const filtered = sortFunds(getFiltered());
+  const displayFunds = showAll ? filtered : filtered.slice(0, 5);
+  const label = sortField === 'rm' ? '最近1月' : '最近1年';
+  const modeLabel = mode === 'industry' ? selectedValue : selectedValue;
+
+  let html = `
+    <div class="results-header">
+      <h3>${modeLabel} <span class="count">${showAll ? `全部${filtered.length}只` : `前5名 (共${filtered.length}只)`}</span></h3>
+      <div class="results-actions">
+        <button class="btn" onclick="clearFilter()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          清除筛选
+        </button>
+        ${filtered.length > 5 ? `<button class="btn" onclick="toggleShowAll()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          ${showAll ? '收起' : '查看全部'}
+        </button>` : ''}
+      </div>
+    </div>
+  `;
+
+  if(filtered.length === 0) {
+    html += '<div class="empty"><h3>未找到符合条件的基金</h3><p>请尝试选择其他行业/概念或基金类型</p></div>';
+  } else {
+    displayFunds.forEach((fund, i) => {
+      const isExpanded = expandedIndex === i;
+      const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+      const retVal = fund[sortField];
+      const retClass = retVal == null ? 'na' : retVal >= 0 ? 'up' : 'down';
+      const retSign = retVal != null && retVal >= 0 ? '+' : '';
+      const retStr = retVal != null ? retSign + retVal.toFixed(2) + '%' : '--';
+
+      html += `<div class="fund-card ${isExpanded ? 'expanded' : ''}" onclick="toggleDetail(${i})">
+        <div class="fund-header">
+          <div class="rank ${rankClass}">${i + 1}</div>
+          <div class="fund-info">
+            <div class="fund-name">${fund.n}</div>
+            <div class="fund-meta">
+              <span class="tag primary">${fund.c}</span>
+              <span class="tag">${fund.pt || ''}</span>
+              ${fund.st ? `<span class="tag">${fund.st}</span>` : ''}
+            </div>
+          </div>
+          <div class="fund-return">
+            <div class="label">${label}</div>
+            <div class="value ${retClass}">${retStr}</div>
+          </div>
+        </div>
+        ${isExpanded ? renderDetail(fund) : ''}
+      </div>`;
+    });
+  }
+
+  container.innerHTML = html;
+}
+
+// 渲染详情
+function renderDetail(fund) {
+  const returns = [
+    {k:'r10',l:'最近10年'},{k:'r5',l:'最近5年'},{k:'r1',l:'最近1年'},
+    {k:'rq',l:'最近1季'},{k:'rm',l:'最近1月'}
+  ];
+
+  let retHtml = '';
+  returns.forEach(r => {
+    const v = fund[r.k];
+    const cls = v == null ? 'na' : v >= 0 ? 'up' : 'down';
+    const sign = v != null && v >= 0 ? '+' : '';
+    const str = v != null ? sign + v.toFixed(2) + '%' : '--';
+    retHtml += `<div class="detail-item"><div class="label">${r.l}</div><div class="value ${cls}">${str}</div></div>`;
+  });
+
+  return `<div class="fund-detail" onclick="event.stopPropagation()">
+    <div style="border-top:1px solid var(--border);margin:0 0 16px 0"></div>
+    <div class="detail-section">
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>收益评价 <span style="color:var(--text2);font-weight:400">（数据截止2026.03）</span></h4>
+      <div class="detail-grid">${retHtml}</div>
+    </div>
+    <div class="detail-section">
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>基本情况</h4>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">国泰海通5年评级</div>
+          <div class="value ${fund.s5 ? '' : 'na'}">${fund.s5 ? '<span class="stars">'+'★'.repeat(parseInt(fund.s5))+'</span>' : '暂无评级'}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">国泰海通3年评级</div>
+          <div class="value ${fund.s3 ? '' : 'na'}">${fund.s3 ? '<span class="stars">'+'★'.repeat(parseInt(fund.s3))+'</span>' : '暂无评级'}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">所属公司</div>
+          <div class="value">${fund.co || '--'}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">现任基金经理</div>
+          <div class="value">${fund.mg || '--'}</div>
+        </div>
+        ${fund.nv ? `<div class="info-item full"><div class="label">单位净值</div><div class="value">${fund.nv.toFixed(4)} 元</div></div>` : ''}
+      </div>
+    </div>
+    ${fund.ind && fund.ind.length ? `<div class="detail-section"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><path d="M7 7h.01"/></svg>相关行业/概念</h4><div class="industry-tags">${fund.ind.map(t => `<span class="industry-tag">${t}</span>`).join('')}</div></div>` : ''}
+  </div>`;
+}
+
+function toggleDetail(index) {
+  expandedIndex = expandedIndex === index ? -1 : index;
+  renderResults();
+}
+
+function clearFilter() {
+  selectedValue = '';
+  expandedIndex = -1;
+  showAll = false;
+  document.getElementById('filter-select').value = '';
+  renderResults();
+}
+
+function toggleShowAll() {
+  showAll = !showAll;
+  expandedIndex = -1;
+  renderResults();
+}
+
+// 初始化
+loadData();
+</script>
+
+</body>
+</html>
